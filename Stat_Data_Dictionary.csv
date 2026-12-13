@@ -1,0 +1,33 @@
+﻿Position,Column_Name,Data_Type,Variable_Role,Origin,Description,Values_or_Range,Notes
+1,ID_Record,Integer,Identifier,Original,Sequential row number of the record (unique key).,1 to 15890,Unique per row.
+2,ID,Integer,Identifier,Original,Customer/account identifier (inferred - confirm).,8 distinct values,Inferred meaning.
+3,Entry ID,Integer,Identifier,Original,Order/entry identifier (inferred). One entry can span several rows (split deliveries).,883 distinct values,Repeats when an order is split into several lines.
+4,Strategic Sale,Binary (0/1),Categorical,Original,"Flag: 1 = strategic sale, 0 = not.","0, 1",
+5,Destination,Text,Categorical,Original,Destination country (ISO 2-letter code).,"US, NL, GB, DE, ?, ES, FR, IT, BE, GU, SE, IE, PT, AT, GR",'?' = unknown destination (704 rows); GU = Guam.
+6,Group,Integer,Categorical,Original,Group/segment code (inferred - confirm).,"29 groups, 1 to 29",Inferred meaning.
+7,Date,Date (M/D/YYYY),Date,Original,Order date.,01/23/2021 to 12/31/2022,
+8,Sequence,Integer,Numeric,Original,Line/sequence number within the order or customer (inferred).,1 to 730,Inferred meaning.
+9,Product,Integer,Categorical,Original,Product code.,37 distinct products,
+10,Qty,Integer,Numeric (count),Original,Quantity ordered (units).,1 to 11300,Right-skewed; median 8.
+11,Total Value ,Text (currency),Numeric (as text),Original,Line value in USD = Qty x Unit Price.,$0.00 upwards,"Stored as text with '$', thousands commas and trailing space; header has a trailing space. Clean before analysis."
+12,Unit Price,Decimal,Numeric (USD),Original,Price per unit.,0.00 to 55.75,Some zero prices.
+13,Planned Date,Date (M/D/YYYY),Date,Original,Planned delivery date.,02/22/2021 to 12/10/2024,Often a year after Date; check consistency.
+14,Delivered Date,Date (M/D/YYYY),Date,Original,Actual delivery date.,12/10/2022 to 12/31/2023,319 blank. Falls in 2023 for 2021-22 orders.
+15,TYPE,Text,Categorical,Original,Transaction type.,"SALE, RETURN",759 returns.
+16,Qty Delivered,Text (numeric),Numeric (as text),Original,Quantity actually delivered.,1 to 11300,319 non-numeric values; convert to number.
+17,Order Source,Text,Categorical,Original,Sales/order channel.,"Channel2, Channel1, Channel3, Channel4",Channel2 = 90% of rows.
+18,Logistic Partner,Text,Categorical,Original,Carrier/logistics partner code.,"C6, C2, C7, C13, C8, C11, C12, 0, C3, C4, C10, C9, C1, C5",'0' = unassigned (259 rows).
+19,Deposit,Text,Categorical,Original,Warehouse/storage location code (inferred).,"L9, L2, L8, L13, L30, L11, L12, 0, L3, L5, L10, L50, L1, L6",Maps one-to-one to Logistic Partner in this data.
+20,Replacement,Text,Categorical,Original,Flag: order is a replacement.,"YES, NO",
+21,Market Demand,Integer,Categorical (ordinal),Original,Market demand level.,"3 distinct value(s): 3, 1, 2",Almost no variation; limited analytical value.
+22,Quarter,Text,Categorical,Original,Reporting quarter.,"2022Q3, 2022Q4, 2022Q1, 2022Q2",All labelled 2022 even though Date spans 2021-22.
+23,Week,Integer,Numeric,Original,Week number within the quarter.,1 to 13,
+24,Strateg Prod,Integer,Categorical,Original,Strategic product flag.,0,Constant (0) - no information.
+25,Strat Customer,Text,Categorical,Original,Strategic customer flag.,"No, YES, Yes",Inconsistent case: 'YES' and 'Yes' should be merged.
+26,ABC,Text,Categorical (ordinal),Original,ABC classification of the customer/item.,"C, B, A, ?",'?' = unclassified (110 rows).
+27,Customer Group,Integer,Categorical,Original,Customer group code.,7 distinct values,
+28,Distance_km,Integer,Numeric (km),Added (simulated),Shipping distance from assumed Dublin hub: destination base distance with +/-8% random variation. Predictor.,135 to 13411,Simulated. '?' destinations drawn at random from known ones.
+29,Order_Weight_kg,Decimal,Numeric (kg),Added (simulated),Shipment weight = Qty x product unit weight (+/-3% noise). Predictor.,0.1 to 3822.4,Simulated; strongly correlated with Qty (r about 0.96) and right-skewed.
+30,Fuel_Price_Index,Decimal,Numeric (index),Added (simulated),Fuel price index (base 100) by month of Date. Predictor.,102.1 to 116.6,"Simulated random walk, bounded 85-135."
+31,Freight_Cost_EUR,Decimal,Numeric (EUR),Added (simulated),Freight cost per record. Response variable for the regression question.,15.00 to 1846.00,"Simulated: about 40 + 0.012 x Distance + 0.45 x Weight + 0.55 x Fuel + N(0,35), floored at 15."
+32,Transit_Days,Decimal,Numeric (days),Added (simulated),Transit time in days. Response variable for the ANOVA question (by Logistic Partner).,1.0 to 10.0,"Simulated: carrier effect + 0.0002 x Distance + N(0,1.1), floored at 1."
